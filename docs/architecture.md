@@ -29,7 +29,7 @@ flowchart LR
 | Part | Technology | Job |
 |---|---|---|
 | Web pages | HTML5, Bootstrap 5, plain JavaScript, Chart.js | Screens for each role. Served by the Spring Boot application, so there is no separate frontend server or build step |
-| Application | Java 21, Spring Boot 3.3.5 (Web, Security, Data JPA, WebSocket, Validation, Mail) | All rules, security and data access |
+| Application | Java 21, Spring Boot 4.2.1 (Web, Security, Data JPA, WebSocket, Validation, Mail) | All rules, security and data access |
 | ML service | Python, Flask, pandas, NumPy, scikit-learn | Learns from finished tokens and corrects the waiting-time formula |
 | Database | PostgreSQL, or H2 for development | Stores everything except the ML model, which is the file `model.joblib` |
 
