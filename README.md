@@ -11,7 +11,7 @@ registers itself and becomes its own admin.
         │  REST (JWT)            ▲ WebSocket (STOMP)                ▲
         ▼                        │                                  │ POST /predict, /train
  ┌──────────────────────────────────────────────────────────────────┴───┐
- │ Spring Boot 3 (Java 21)                                                 │
+ │ Spring Boot 4 (Java 21)                                                 │
  │  Spring MVC REST · Spring Security (JWT, roles) · WebSocket/STOMP       │
  │  QueueService · PredictionService · AppointmentService · Analytics      │
  │  Spring Data JPA / Hibernate                                            │

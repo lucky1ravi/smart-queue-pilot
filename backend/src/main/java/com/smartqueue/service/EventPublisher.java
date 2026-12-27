@@ -12,8 +12,8 @@ public class EventPublisher {
     public EventPublisher(SimpMessagingTemplate ws) { this.ws = ws; }
 
     public void queueChanged(Long orgId, Long departmentId, String reason) {
-        afterCommit(() -> ws.convertAndSend("/topic/org/" + orgId + "/queue",
-                Map.of("type", "QUEUE_UPDATED", "departmentId", departmentId == null ? 0 : departmentId, "reason", reason)));
+        Object change = Map.of("type", "QUEUE_UPDATED", "departmentId", departmentId == null ? 0 : departmentId, "reason", reason);
+        afterCommit(() -> ws.convertAndSend("/topic/org/" + orgId + "/queue", change));
     }
 
     public void toUser(Long userId, Object payload) {
