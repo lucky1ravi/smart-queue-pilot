@@ -8,6 +8,8 @@ There are three sets of tests. The last full run was on 22 December 2026, and al
 | API test | 191 checks | Every role's functions over HTTP, live events, refused actions | Yes |
 | Browser test | 79 checks | Real clicks in Chromium on all pages | Yes |
 
+GitHub runs all three on every pull request and every change to `master` (`.github/workflows/tests.yml`).
+
 ## Java tests
 
 ```bash
