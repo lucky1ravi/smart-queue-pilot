@@ -5,6 +5,8 @@ import com.smartqueue.service.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
@@ -13,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(properties = {"app.seed-demo=false", "app.ml.enabled=false",
         "spring.datasource.url=jdbc:h2:mem:flowtest;MODE=PostgreSQL;DB_CLOSE_DELAY=-1"})
 class QueueFlowTest {
+    @DynamicPropertySource static void midday(DynamicPropertyRegistry registry) { registry.add("app.timezone", Midday::zone); }
+
     @Autowired AuthService auth; @Autowired QueueService queue; @Autowired PredictionService prediction;
     @Autowired UserRepository users; @Autowired DepartmentRepository depts; @Autowired ServiceTypeRepository services;
     @Autowired CounterRepository counters; @Autowired TokenRepository tokens; @Autowired NotificationRepository notifs;

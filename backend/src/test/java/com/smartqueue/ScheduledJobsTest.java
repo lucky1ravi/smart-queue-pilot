@@ -5,6 +5,8 @@ import com.smartqueue.service.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import java.time.*;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
@@ -13,10 +15,12 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(properties = {"app.seed-demo=false", "app.ml.enabled=false",
         "spring.datasource.url=jdbc:h2:mem:jobstest;MODE=PostgreSQL;DB_CLOSE_DELAY=-1"})
 class ScheduledJobsTest {
+    @DynamicPropertySource static void midday(DynamicPropertyRegistry registry) { registry.add("app.timezone", Midday::zone); }
+
     @Autowired AuthService auth; @Autowired QueueService queue; @Autowired AppointmentService appointments;
     @Autowired UserRepository users; @Autowired DepartmentRepository depts; @Autowired ServiceTypeRepository services;
     @Autowired CounterRepository counters; @Autowired TokenRepository tokens; @Autowired NotificationRepository notifs;
-    @Autowired BranchRepository branches; @Autowired AppointmentRepository appts;
+    @Autowired BranchRepository branches; @Autowired AppointmentRepository appts; @Autowired PredictionService prediction;
 
     Organization org; Branch branch; ServiceType svc; AppUser staff, cust;
 
@@ -38,7 +42,7 @@ class ScheduledJobsTest {
     long count(String type) { return notifs.findAll().stream().filter(x -> x.getUser().getId().equals(cust.getId()) && x.getType().equals(type)).count(); }
 
     @Test void reminderSentOnceForAppointmentsStartingWithin30Minutes() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(prediction.zone());
         Appointment soon = appt(now.plusMinutes(20)), later = appt(now.plusHours(5));
         appointments.reminders(); appointments.reminders();             // second run must not duplicate
         assertTrue(appts.findById(soon.getId()).orElseThrow().isReminderSent());
@@ -46,7 +50,7 @@ class ScheduledJobsTest {
         assertEquals(1, count("APPOINTMENT"), "exactly one reminder");
     }
     @Test void longPastBookedAppointmentsBecomeMissed() {
-        Appointment old = appt(LocalDateTime.now().minusHours(3));
+        Appointment old = appt(LocalDateTime.now(prediction.zone()).minusHours(3));
         appointments.reminders();
         assertEquals(AppointmentStatus.MISSED, appts.findById(old.getId()).orElseThrow().getStatus());
     }
