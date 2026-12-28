@@ -1,0 +1,53 @@
+# Runs the three sets of tests from docs/testing.md on every change. Nothing is published.
+name: Tests
+
+on:
+  pull_request:
+  push: { branches: [main] }
+
+permissions: { contents: read }
+
+env:
+  TZ: Asia/Kolkata
+
+jobs:
+  java:
+    name: Java tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "21", cache: maven }
+      - run: mvn -B -f backend/pom.xml test
+
+  live:
+    name: API and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "21", cache: maven }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24" }
+      - name: Build
+        run: |
+          mvn -B -q -f backend/pom.xml -DskipTests package
+          pip install --quiet -r ml-service/requirements.txt
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Start the app and run both sets
+        run: |
+          (cd ml-service && python app.py > ../ml.log 2>&1) &
+          (cd backend && java -jar target/*.jar > ../app.log 2>&1) &
+          for i in $(seq 90); do curl -sf -o /dev/null http://localhost:8080/ && break; sleep 2; done
+          python tests/api_test.py
+          SHOTS="$RUNNER_TEMP" node tests/ui_test.js
+      - name: Show the logs
+        if: failure()
+        run: tail -n 100 app.log ml.log
